@@ -238,11 +238,15 @@ void WorkerPool::DrainQueue(WorkerState* worker) {
 }
 
 std::shared_ptr<WorkerPool::WorkerList> WorkerPool::LoadWorkers() const {
-    return std::atomic_load_explicit(&workers_, std::memory_order_acquire);
+    // return std::atomic_load_explicit(&workers_, std::memory_order_acquire);
+    std::lock_guard<std::mutex> lock(workers_mtx_);
+    return workers_;
 }
 
 void WorkerPool::StoreWorkers(const std::shared_ptr<WorkerList>& workers) {
-    std::atomic_store_explicit(&workers_, workers, std::memory_order_release);
+    // std::atomic_store_explicit(&workers_, workers, std::memory_order_release);
+    std::lock_guard<std::mutex> lock(workers_mtx_);
+    workers_ = workers;
 }
 
 } // namespace connx

@@ -69,6 +69,7 @@ private:
     std::atomic<uint64_t> generation_;
     std::atomic<size_t> next_worker_;
     std::shared_ptr<WorkerList> workers_;
+    mutable std::mutex workers_mtx_;
 };
 
 } // namespace connx
